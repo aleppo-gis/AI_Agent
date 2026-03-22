@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <title>واجهة المحادثة</title>
+    <link rel="stylesheet" href="css/all.min.css">
+    <script src="js/marked.min.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/highlight.min.js"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script src="js/script.js"></script>
+
+</head>
+
+<body>
+    <div id="loadingOverlay">
+        <div class="loading-box">
+            <div id="loadingMessage" class="loading-text"></div>
+            <hr>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+
+    <div class="app">
+        <header>
+            <h1>المحادثة</h1>
+        </header>
+
+        <main id="chat" class="chat-area" role="log" aria-live="polite"></main>
+
+        <div class="controls" aria-label="إدخال الرسالة">
+            <textarea id="prompt" placeholder="اكتب رسالتك هنا ..." aria-label="نص الرسالة"></textarea>
+            <button id="btnSend"></button>
+            <button id="btnStop"></button>
+        </div>
+        <div class="meta">اكتب رسالتك ثم اضغط إرسال أو Ctrl+Enter</div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,368 @@
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 18px;
+    margin: 0;
+}
+
+main.chat-area {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 8px;
+    background: transparent;
+}
+
+.msg {
+    display: block;
+    padding: 6px 6px;
+    margin: 10px 0;
+    border-radius: var(--msg-radius);
+    max-width: var(--max-width);
+    line-height: 1.5;
+    word-break: break-word;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+    text-align: right;
+}
+
+.user {
+    background-color: var(--user-bg);
+    margin-left: auto;
+    margin-right: 6px;
+}
+
+.assistant {
+    background-color: var(--assistant-bg);
+    margin-right: auto;
+    margin-left: 6px;
+    border: 1px solid var(--assistant-border);
+}
+
+pre {
+    background: var(--pre-bg);
+    padding: 1px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 8px;
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: plaintext;
+    border: 1px solid #4e4e4e;
+}
+
+code {
+    font-family: "Courier New", monospace;
+    font-size: 13px;
+    border-radius: 8px;
+    border: none;
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.error-message {
+    color: #ff5555;
+    border-right: 3px solid #ff5555;
+    padding-right: 10px;
+}
+
+.success-status {
+    color: #a6ff9e;
+    border-right: 3px solid #a6ff9e;
+    padding-right: 10px;
+}
+.tool-message {
+    color: #5555aa;
+    border-right: 3px solid #5555aa;
+    padding-right: 10px;
+}
+
+.think-block {
+    background: #12121f;
+    border-left: 3px solid #5555aa;
+    border-radius: 8px;
+    margin: 6px 0 10px 0;
+    padding: 8px 12px;
+    font-size: 0.95em;
+    opacity: 0.8;
+}
+
+.think-header {
+    color: #8888cc;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.think-header:hover {
+    color: #aaaaee;
+}
+
+.think-spinner {
+    width: 10px;
+    height: 10px;
+    border: 2px solid #5555aa;
+    border-top-color: #aaaaee;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.think-content {
+    color: #9999bb;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-top: 6px;
+    transition: max-height 0.3s ease;
+}
+
+.think-block.collapsed .think-content {
+    max-height: 0;
+    overflow: hidden;
+    margin-top: 0;
+}
+
+textarea#prompt {
+    flex: 1 1 auto;
+    min-height: 44px;
+    max-height: 160px;
+    resize: vertical;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    font-family: inherit;
+    box-sizing: border-box;
+    direction: rtl;
+}
+
+/* ====== SQL Result Styles - أضفها في CSS الخاص بك ====== */
+
+.sql-result {
+    margin: 8px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #2a2a3e;
+}
+
+.sql-query {
+    background: #0d0d1a;
+    padding: 8px 12px;
+    border-bottom: 1px solid #2a2a3e;
+    font-size: 0.8em;
+    color: #6666aa;
+    overflow-x: auto;
+}
+
+    .sql-query code {
+        font-family: monospace;
+        white-space: nowrap;
+    }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88em;
+    background: #12121f;
+}
+
+    .data-table th {
+        background: #1e1e35;
+        color: #aaaaee;
+        padding: 8px 12px;
+        text-align: right;
+        font-weight: 600;
+        border-bottom: 2px solid #333366;
+        white-space: nowrap;
+    }
+
+    .data-table td {
+        padding: 7px 12px;
+        color: #ccccdd;
+        border-bottom: 1px solid #1e1e35;
+        text-align: right;
+    }
+
+    .data-table tr:hover td {
+        background: #1a1a2e;
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+.row-count {
+    background: #0d0d1a;
+    color: #666688;
+    padding: 5px 12px;
+    font-size: 0.78em;
+    text-align: left;
+    border-top: 1px solid #2a2a3e;
+}
+
+button {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 0;
+    background: #0078d4;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.typing {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #999;
+    animation: blink 1s infinite;
+    vertical-align: middle;
+}
+
+@keyframes dots {
+    0% {
+        content: "";
+    }
+
+    33% {
+        content: " .";
+    }
+
+    66% {
+        content: " ..";
+    }
+
+    100% {
+        content: " ...";
+    }
+}
+
+.typing-dots::after {
+    content: "";
+    animation: dots 1s steps(3, end) infinite;
+}
+
+@keyframes blink {
+    0% {
+        opacity: 0.2;
+        transform: scale(0.9);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.1);
+    }
+
+    100% {
+        opacity: 0.2;
+        transform: scale(0.9);
+    }
+}
+
+.meta {
+    font-size: 12px;
+    color: #666;
+}
+
+.msg.new {
+    animation: pop 160ms ease-out;
+    transform-origin: right center;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.98);
+        opacity: 0.6
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1
+    }
+}
+pre code.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 1em
+}
+
+code.hljs {
+    padding: 3px 5px
+}
+
+.hljs {
+    background: #f3f3f3;
+    color: #444
+}
+
+.hljs-comment {
+    color: #697070
+}
+
+.hljs-punctuation, .hljs-tag {
+    color: #444a
+}
+
+    .hljs-tag .hljs-attr, .hljs-tag .hljs-name {
+        color: #444
+    }
+
+.hljs-attribute, .hljs-doctag, .hljs-keyword, .hljs-meta .hljs-keyword, .hljs-name, .hljs-selector-tag {
+    font-weight: 700
+}
+
+.hljs-deletion, .hljs-number, .hljs-quote, .hljs-selector-class, .hljs-selector-id, .hljs-string, .hljs-template-tag, .hljs-type {
+    color: #800
+}
+
+.hljs-section, .hljs-title {
+    color: #800;
+    font-weight: 700
+}
+
+.hljs-link, .hljs-operator, .hljs-regexp, .hljs-selector-attr, .hljs-selector-pseudo, .hljs-symbol, .hljs-template-variable, .hljs-variable {
+    color: #ab5656
+}
+
+.hljs-literal {
+    color: #695
+}
+
+.hljs-addition, .hljs-built_in, .hljs-bullet, .hljs-code {
+    color: #397300
+}
+
+.hljs-meta {
+    color: #1f7199
+}
+
+    .hljs-meta .hljs-string {
+        color: #38a
+    }
+
+.hljs-emphasis {
+    font-style: italic
+}
+
+.hljs-strong {
+    font-weight: 700
+}

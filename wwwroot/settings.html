@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إعدادات التطبيق</title>
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ccc;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #eee;
+            margin-left: 5px;
+            border-radius: 5px 5px 0 0;
+        }
+
+            .tab.active {
+                background: #fff;
+                border: 1px solid #ccc;
+                border-bottom: none;
+            }
+
+        .category {
+            display: none;
+            background: #fff;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 0 5px 5px 5px;
+        }
+
+            .category.active {
+                display: block;
+            }
+
+        .setting {
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 0 5px 5px 5px;
+            margin: 5px 5px 15px 5px;
+            padding:10px;
+        }
+
+            .setting label {
+                font-weight: bold;
+                margin: 5px;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+        .hint {
+            font-size: 12px;
+            color: #777;
+            margin:4px;
+        }
+
+        input[type="checkbox"] {
+            padding: 0px;
+            width: auto; /* العرض يتكيف تلقائيًا */
+            box-sizing: border-box;
+        }
+
+        input[type="color"] {
+            padding: 0px;
+            margin: 0px;
+            width: 150px;
+            box-sizing: border-box;
+        }
+
+        input[type="date"] {
+            padding: 4px;
+            margin: 4px;
+            width: 150px;
+            box-sizing: border-box;
+        }
+
+        input[type="number"] {
+            padding: 4px;
+            margin: 4px;
+            width: 150px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"] {
+            padding: 8px;
+            width: auto; /* العرض يتكيف تلقائيًا */
+            min-width: 150px; /* الحد الأدنى */
+            max-width: 90%; /* لا يتجاوز عرض الحاوية */
+            box-sizing: border-box;
+        }
+
+        select {
+            padding: 8px;
+            width: auto; /* العرض يتكيف تلقائيًا */
+            min-width: 150px; /* الحد الأدنى */
+            max-width: 90%; /* لا يتجاوز عرض الحاوية */
+            box-sizing: border-box;
+        }
+
+
+        .multi-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        #saveBtn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #4CAF50;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+            #saveBtn:hover {
+                background: #45a049;
+            }
+    </style>
+</head>
+<body>
+
+    <h1>إعدادات التطبيق</h1>
+    <div class="tabs" id="tabsContainer"></div>
+    <div id="settingsContainer"></div>
+    <button id="saveBtn">حفظ التغييرات</button>
+
+    <script>
+        let pendingChanges = {};
+
+        window.chrome.webview.addEventListener('message', event => {
+            const settings = event.data;
+            if (!Array.isArray(settings)) return;
+            renderSettings(settings);
+        });
+
+        function groupBy(arr, key) {
+            return arr.reduce((acc, item) => {
+                const group = item[key] || "غير مصنف";
+                (acc[group] = acc[group] || []).push(item);
+                return acc;
+            }, {});
+        }
+
+        function renderSettings(settings) {
+            const container = document.getElementById("settingsContainer");
+            const tabsContainer = document.getElementById("tabsContainer");
+            container.innerHTML = "";
+            tabsContainer.innerHTML = "";
+
+            const grouped = groupBy(settings, "settingCategory");
+            let firstCategory = null;
+
+            for (const category in grouped) {
+                // إنشاء تبويب
+                const tab = document.createElement("div");
+                tab.className = "tab";
+                tab.textContent = category || "غير مصنف";
+                tab.onclick = () => showCategory(category);
+                tabsContainer.appendChild(tab);
+
+                // إنشاء محتوى التصنيف
+                const catDiv = document.createElement("div");
+                catDiv.className = "category";
+                catDiv.id = "cat_" + category;
+
+                grouped[category].forEach(setting => {
+                    catDiv.appendChild(createSettingControl(setting));
+                });
+
+                container.appendChild(catDiv);
+
+                if (!firstCategory) firstCategory = category;
+            }
+
+            // إظهار أول تبويب افتراضيًا
+            if (firstCategory) showCategory(firstCategory);
+        }
+
+        function showCategory(category) {
+            document.querySelectorAll(".tab").forEach(tab => {
+                tab.classList.toggle("active", tab.textContent === category);
+            });
+            document.querySelectorAll(".category").forEach(cat => {
+                cat.classList.toggle("active", cat.id === "cat_" + category);
+            });
+        }
+
+        function createSettingControl(setting) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "setting";
+
+            let input;
+            let label = document.createElement("label");
+
+            switch (setting.settingType) {
+                case "boolean":
+                    input = document.createElement("input");
+                    input.type = "checkbox";
+                    input.checked = setting.settingValue === "true";
+                    input.onchange = () => markChange(setting.settingKey, input.checked.toString());
+                    label.appendChild(input);
+                    label.appendChild(document.createTextNode(" " + (setting.settingLabel || setting.settingKey)));
+                    wrapper.appendChild(label);
+                    break;
+                case "int":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "number";
+                    input.step = "1";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "float":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "number";
+                    input.step = "0.01";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "color":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "color";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "text":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "text";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "date":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "date";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "select":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("select");
+                    const options = (setting.settingOptions || "").split(",");
+                    options.forEach(opt => {
+                        const option = document.createElement("option");
+                        option.value = opt.trim();
+                        option.textContent = opt.trim();
+                        if (opt.trim() === setting.settingValue) option.selected = true;
+                        input.appendChild(option);
+                    });
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                case "multi":
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("div");
+                    input.className = "multi-container";
+                    const multiOptions = (setting.settingOptions || "").split(",");
+                    multiOptions.forEach(opt => {
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.value = opt.trim();
+                        checkbox.checked = (setting.settingValue || "").split(",").includes(opt.trim());
+                        checkbox.onchange = () => {
+                            const selected = Array.from(input.querySelectorAll("input:checked"))
+                                .map(cb => cb.value)
+                                .join(",");
+                            markChange(setting.settingKey, selected);
+                        };
+                        const lbl = document.createElement("label");
+                        lbl.textContent = opt.trim();
+                        lbl.prepend(checkbox);
+                        input.appendChild(lbl);
+                    });
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+                default:
+                    label.textContent = setting.settingLabel || setting.settingKey;
+                    input = document.createElement("input");
+                    input.type = "text";
+                    input.value = setting.settingValue;
+                    input.onchange = () => markChange(setting.settingKey, input.value);
+                    wrapper.appendChild(label);
+                    wrapper.appendChild(input);
+                    break;
+            }
+
+            if (setting.settingHint) {
+                const hint = document.createElement("div");
+                hint.className = "hint";
+                hint.textContent = setting.settingHint;
+                wrapper.appendChild(hint);
+            }
+
+            return wrapper;
+        }
+
+        function markChange(key, value) {
+            pendingChanges[key] = value;
+        }
+
+        document.getElementById("saveBtn").onclick = () => {
+            const msg = { action: "bulkUpdate", changes: pendingChanges };
+            window.chrome.webview.postMessage(msg);
+            pendingChanges = {};
+            alert("تم حفظ التغييرات بنجاح");
+        };
+    </script>
+</body>
+</html>
